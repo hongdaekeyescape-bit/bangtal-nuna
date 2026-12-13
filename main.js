@@ -7,11 +7,12 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   /* ---------- 바깥 연결 주소: 받으면 여기 세 줄만 채우면 됩니다 ----------
-     비어 있으면 카톡·안내서 단추는 지금처럼 상담 양식(#letter)으로 가고, 오늘 방문 숫자 줄은 보이지 않습니다. */
+     비어 있으면 카톡 단추는 상담 양식(#letter)으로, 안내서 단추는 문 구역으로 가고, 오늘 방문 숫자 줄은 보이지 않으며,
+     상담 양식은 접수 준비 중이라고 알립니다. */
   const LINKS = {
     kakao: "",   // 카카오톡 비즈니스 채널 채팅 주소. 예: "https://pf.kakao.com/_abcde/chat"
     guide: "",   // 셜록홈즈 가맹 책자 파일. 예: "assets/guide/sherlock-franchise-guide.pdf"
-    counter: "", // 문별 오늘 방문 수를 세어 주는 서버 주소. 예: "https://example.com/gate-count"
+    server: "",  // 상담 신청 저장·메일 알림·문별 오늘 방문 숫자를 맡는 서버 주소 (구글 시트 Apps Script 웹 앱, 연결/구글시트_스크립트.gs). 예: "https://script.google.com/macros/s/…/exec"
   };
   const NEAR_QUERY = "셜록홈즈 방탈출"; // 네이버 지도에서 찾을 말
 
@@ -324,7 +325,7 @@
   });
 
   // 오늘 방문 숫자: 한국 시간 자정에 0 부터. 한 사람이 여러 번 눌러도 하루 한 번만 +1.
-  // 여러 사람의 숫자를 모으려면 서버가 필요해서, LINKS.counter 가 비어 있으면 줄을 보이지 않는다.
+  // 여러 사람의 숫자를 모으려면 서버가 필요해서, LINKS.server 가 비어 있으면 줄을 보이지 않는다.
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date()); // 2026-12-13
   const gates = $$("[data-gate]");
   const seen = (key) => { try { return localStorage.getItem("gate:" + today + ":" + key) === "1"; } catch { return false; } };
@@ -341,8 +342,8 @@
     line.dataset.n = String(n);
     line.hidden = false;
   };
-  if (LINKS.counter) {
-    fetch(LINKS.counter + "?day=" + today)
+  if (LINKS.server) {
+    fetch(LINKS.server)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((counts) => gates.forEach((g) => showCount(g, Number(counts[g.dataset.gate] ?? 0))))
       .catch(() => { /* 서버가 답하지 않으면 줄을 숨긴 채 둔다 */ });
@@ -354,15 +355,15 @@
     // 문 그림을 눌러도 아래 단추와 같은 일을 한다
     door?.addEventListener("click", () => button?.click());
     button?.addEventListener("click", () => {
-      if (!LINKS.counter || seen(key)) return;
+      if (!LINKS.server || seen(key)) return;
       mark(key);
       const line = $("[data-gate-count]", gate);
       if (line && !line.hidden) showCount(gate, Number(line.dataset.n || 0) + 1);
-      fetch(LINKS.counter, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ day: today, door: key }), keepalive: true }).catch(() => {});
+      fetch(LINKS.server, { method: "POST", body: JSON.stringify({ type: "count", door: key }), keepalive: true }).catch(() => {});
     });
   });
 
-  /* ---------- 편지 양식 (시안: 실제 전송 없음) ---------- */
+  /* ---------- 편지 양식: LINKS.server 로 보내 저장하고 메일로 알린다 ---------- */
   const form = $("[data-letter-form]");
   const sent = $("[data-letter-sent]");
   const error = $("[data-letter-error]");
@@ -385,9 +386,30 @@
         return;
       }
       error.hidden = true;
-      form.hidden = true;
-      sent.hidden = false;
-      $("h3", sent).focus();
+      const fail = (msg) => { error.textContent = msg; error.hidden = false; };
+      if (!LINKS.server) return fail("지금은 신청 접수를 준비하고 있어요. 조금만 기다려 주세요.");
+      const submit = $("[type=submit]", form);
+      const label = submit.textContent;
+      submit.disabled = true; submit.textContent = "보내는 중이에요…";
+      fetch(LINKS.server, {
+        method: "POST",
+        body: JSON.stringify({
+          type: "letter",
+          name: String(data.get("name")).trim(),
+          contact: String(data.get("contact")).trim(),
+          question: String(data.get("question")).trim(),
+          agree: true,
+        }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((res) => {
+          if (!res || !res.ok) return Promise.reject();
+          form.hidden = true;
+          sent.hidden = false;
+          $("h3", sent).focus();
+        })
+        .catch(() => fail("전송이 안 됐어요. 잠시 뒤에 다시 눌러 주세요."))
+        .finally(() => { submit.disabled = false; submit.textContent = label; });
     });
     $("[data-letter-reset]").addEventListener("click", () => {
       form.reset();

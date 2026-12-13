@@ -348,3 +348,4 @@ input, textarea { caret-color: var(--rose); }
 .near .btn[disabled] { opacity: 0.6; cursor: progress; }
 [data-gate-count][hidden] { display: none !important; }
 .near [hidden] { display: none !important; }
+.paper__form .btn[disabled] { opacity: 0.6; cursor: progress; }
