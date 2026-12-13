@@ -388,6 +388,8 @@
       error.hidden = true;
       const fail = (msg) => { error.textContent = msg; error.hidden = false; };
       if (!LINKS.server) return fail("지금은 신청 접수를 준비하고 있어요. 조금만 기다려 주세요.");
+      // 숫자만 적은 휴대폰 번호는 010-1234-5678 꼴로 보낸다. 구글 시트가 숫자로 바꾸면서 앞자리 0 을 지우는 것을 막는다.
+      const phone = (s) => { const d = s.replace(/[\s.]/g, ""); return /^01\d{8,9}$/.test(d) ? d.replace(/^(01\d)(\d{3,4})(\d{4})$/, "$1-$2-$3") : s; };
       const submit = $("[type=submit]", form);
       const label = submit.textContent;
       submit.disabled = true; submit.textContent = "보내는 중이에요…";
@@ -396,7 +398,7 @@
         body: JSON.stringify({
           type: "letter",
           name: String(data.get("name")).trim(),
-          contact: String(data.get("contact")).trim(),
+          contact: phone(String(data.get("contact")).trim()),
           question: String(data.get("question")).trim(),
           agree: true,
         }),
