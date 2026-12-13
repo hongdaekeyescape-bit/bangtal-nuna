@@ -1,0 +1,350 @@
+/* 통일 규칙 (2026-12-13 본 페이지에 적용): 따뜻함 · 꽃 · 초대
+   styles.css 뒤에 불러와 색·글꼴·선·버튼을 한 벌로 맞춘다.
+   기준점: 마지막 화면의 하늘·들꽃 사진. 색은 그 사진과 꽃잎에서 가져왔다.
+   되돌리려면 index.html 에서 이 파일의 link 한 줄을 지운다(그 전 상태는 _backup/2026-12-13). */
+
+:root {
+  --paper: #fff8ef;        /* 크림 종이: 기본 바탕 (순백 대신) */
+  --card: #fffdf9;         /* 카드·쪽지 */
+  --blush: #fbe7e1;        /* 꽃잎 분홍: 번갈아 쓰는 바탕 */
+  --sand: #f6ead6;         /* 담장 모래색: 사진 아래 담장에서 */
+  --ink: #4a332b;          /* 밤색 글자 (순검정 대신) */
+  --ink-soft: #7d6459;     /* 분홍 바탕 위에서도 4.5:1 넘게 */
+  --rose: #d6336f;         /* 누르는 버튼 전용. 흰 글자 대비 4.6:1 (기존 #df3f7a 는 4.1:1) */
+  --rose-deep: #c22e66;
+  --line: #eadccb;
+  --sun: #f5b93a;          /* 데이지 가운데 노랑 */
+  --stem: #86a866;         /* 꽃대 초록 */
+  --soft-shadow: 0 24px 48px -28px rgb(110 62 48 / 0.45);
+  --gap-section: clamp(84px, 9vw, 140px);
+}
+
+/* ---------- 공통: 버튼은 한 가지 (알약), 선은 가늘고 밤색 ---------- */
+::selection { background: #ffd6e2; color: var(--ink); }
+input, textarea { caret-color: var(--rose); }
+.paper input::placeholder, .paper textarea::placeholder { color: #857066; opacity: 1; }
+.btn { border-radius: 999px; }
+.btn--primary { box-shadow: 0 14px 26px -14px rgb(223 63 122 / 0.7); }
+.btn--onwhite { background: var(--card); }
+.top { background: var(--paper); border-bottom: 1px solid var(--line); }
+.feature__sub, .check em { color: var(--ink-soft); }
+.feature__thumb, .story__thumb { border-radius: 18px; background: var(--sand); }
+.vlist img { border-radius: 10px; }
+
+/* 구역 제목 위에 데이지 한 송이: 페이지 전체에 되풀이되는 단 하나의 표식 */
+.h-large::before, .og-h2::before {
+  content: ""; display: block; width: 36px; height: 36px; margin-bottom: 18px;
+  background: url(assets/unify/daisy-pink.svg) center / contain no-repeat;
+}
+.og-h2[style*="center"]::before { margin-inline: auto; }
+#videos-h::before, #with-h::before { background-image: url(assets/unify/daisy-lilac.svg); }
+#days-h::before, #doors-h::before { background-image: url(assets/unify/daisy-butter.svg); }
+#faq-h::before { background-image: url(assets/unify/daisy-sky.svg); }
+
+/* ---------- 1. 첫 화면: 체크무늬 소풍 돗자리 위에 놓인 초대장 ---------- */
+.hero {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(90deg, rgb(246 170 190 / 0.3) 50%, transparent 50%),
+    linear-gradient(rgb(246 170 190 / 0.3) 50%, transparent 50%);
+}
+.board { background: var(--card); border: 0; border-radius: 28px; box-shadow: var(--soft-shadow); }
+.board::after {
+  content: ""; position: absolute; inset: 14px; border: 1.5px solid #efd3c8; border-radius: 18px; pointer-events: none;
+}
+.board__hello { font-family: var(--hand); font-size: 2.125rem; line-height: 1.1; color: var(--rose); }
+.board__title { font-family: var(--display); font-weight: 800; letter-spacing: -0.04em; }
+.board__actions .btn { border: 0; border-radius: 999px; box-shadow: 0 14px 26px -14px rgb(223 63 122 / 0.7); }
+/* 첫 화면 버튼: 먼저 읽어볼게요 = 자주색 테두리, 내 상황 상담받기 = 밑줄 (사장 지시 2026-12-13) */
+.board__actions .btn--ring { background: var(--card); color: var(--rose-deep); border: 2px solid var(--rose); box-shadow: none; }
+.board__actions .btn--ring:hover { background: var(--rose); color: #fff; }
+/* 분홍 동그란 판 안에 인물이 다 들어가는 그림(assets/nuna/shrug.webp, 만든 도구 _backup/tools/face_shrug.py) */
+.board__face {
+  right: -88px; bottom: -72px; width: 204px; height: 204px;
+  border: 0; border-radius: 0; outline: 0; box-shadow: none; object-fit: contain; rotate: 0deg;
+  filter: drop-shadow(0 16px 16px rgb(110 62 48 / 0.26)); z-index: 1;
+}
+@media (max-width: 900px) {
+  .board__face { right: auto; bottom: auto; top: -64px; width: 132px; height: 132px; rotate: 0deg; box-shadow: none; }
+}
+.stk {
+  border: 0; font-family: var(--text); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em;
+  box-shadow: 0 12px 22px -14px rgb(110 62 48 / 0.6);
+}
+.stk:hover { translate: 0 -3px; box-shadow: 0 18px 28px -16px rgb(110 62 48 / 0.6); }
+.star { clip-path: none; background: url(assets/unify/daisy-white.svg) center / contain no-repeat; filter: drop-shadow(0 6px 8px rgb(110 62 48 / 0.25)); }
+
+/* ---------- 3. 다섯 장면 ---------- */
+.layer h3 { font-weight: 800; }
+.layer { box-shadow: 0 -18px 30px -30px rgb(110 62 48 / 0.5); }
+
+/* ---------- 6. 120일: 선은 꽃대, 지나온 날은 핀 꽃 ---------- */
+.days { padding-bottom: var(--gap-section); }
+.axis { background: var(--line); }
+.axis__fill { background: var(--stem); }
+.axis__item b { color: #dccfc0; }
+.axis__item::before { border-color: #d9c9b8; }
+.axis__item.is-on::before {
+  width: 30px; height: 30px; left: -15px; top: -14px; border: 0; border-radius: 0;
+  background: url(assets/unify/daisy-pink.svg) center / contain no-repeat;
+}
+.axis__item--up.is-on::before { top: auto; bottom: -16px; }
+.axis__item--end.is-on::before { left: auto; right: -15px; }
+
+/* ---------- 8. 점주 영상: 7번과 한 묶음 ---------- */
+.owners--videos { background: var(--blush); padding-bottom: var(--gap-section); }
+
+/* ---------- 9. 많이 받는 질문 ---------- */
+.faq { padding-bottom: clamp(48px, 6vw, 96px); }
+.flip__b { background: var(--card); border: 0; box-shadow: var(--soft-shadow); }
+
+/* ---------- 1분이면 답 하나: 세로 사진 한 장씩, 왼쪽·오른쪽으로 넘기기 (사장 지시 2026-12-13) ----------
+   줄 폭 = 제목·단추와 같은 본문 폭. 한 쪽에 온전한 장만 보이고 다음 쪽 사진은 미리 보이지 않는다.
+   한 쪽 장수(--per): 컴퓨터 5, 좁은 화면 4, 태블릿 3, 휴대폰 2 */
+.film { background: var(--sand); --per: 5; --film-gap: clamp(12px, 1.6vw, 22px); }
+.film__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.film__title p { margin-top: 10px; font-family: var(--hand); font-size: 1.6rem; line-height: 1.15; color: var(--rose-deep); }
+.film__nav { display: flex; align-items: center; gap: 10px; }
+.film__count { margin-right: 6px; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.film__nav button { border: 1.5px solid #d9c3a5; background: var(--card); transition: background-color 0.2s, opacity 0.2s; }
+.film__nav button::before { border-color: var(--ink); }
+.film__nav button:disabled { opacity: 0.35; cursor: default; }
+.film__nav button:disabled:hover { background: var(--card); }
+.film__strip::before, .film__strip::after { background: repeating-linear-gradient(90deg, var(--card) 0 22px, transparent 22px 40px); }
+.film__list {
+  margin: 0 var(--pad); padding: 10px 0 0; gap: var(--film-gap);
+  scroll-snap-type: x mandatory; scroll-padding: 0; overscroll-behavior-x: contain;
+}
+.film__list:focus-visible { outline: 2px solid var(--rose); outline-offset: 6px; border-radius: 12px; }
+.film__list li { width: calc((100% - (var(--per) - 1) * var(--film-gap)) / var(--per)); scroll-snap-align: none; }
+/* 손으로 밀어도 쪽 단위로 멈추게: 쪽마다 첫 장과 맨 끝 장에서만 멈춤 */
+.film__list li:last-child { scroll-snap-align: end; }
+@media (min-width: 1101px) { .film__list li:nth-child(5n+1) { scroll-snap-align: start; } }
+@media (min-width: 821px) and (max-width: 1100px) { .film__list li:nth-child(4n+1) { scroll-snap-align: start; } }
+@media (min-width: 601px) and (max-width: 820px) { .film__list li:nth-child(3n+1) { scroll-snap-align: start; } }
+@media (max-width: 600px) { .film__list li:nth-child(2n+1) { scroll-snap-align: start; } }
+.film__list img { height: auto; background: var(--card); }
+.film__list b { font-weight: 700; letter-spacing: -0.02em; word-break: keep-all; text-wrap: balance; }
+@media (max-width: 1100px) { .film { --per: 4; } }
+@media (max-width: 820px) { .film { --per: 3; } .film__list b { font-size: 0.9375rem; } }
+@media (max-width: 600px) {
+  .film { --per: 2; }
+  .film__head { align-items: flex-end; }
+  .film__title p { font-size: 1.35rem; }
+  .film__nav button { width: 44px; height: 44px; }
+}
+@media (max-width: 380px) { .film__count { display: none; } }
+
+/* ---------- 옮겨 온 원본 구역(2·4·7·10): 같은 글꼴·같은 색으로 ---------- */
+.og { color: var(--ink); font-family: var(--text); letter-spacing: -0.012em; word-break: keep-all; }
+.og [style*="Gowun Batang"], .og [style*="Cormorant"] { font-family: var(--display) !important; letter-spacing: -0.035em !important; }
+.og [style*="color: #5A3F36"] { color: var(--ink) !important; }
+.og [style*="color: #74574A"], .og [style*="color: #9C8276"] { color: var(--ink-soft) !important; }
+.og [style*="color: #8E4E57"] { color: var(--rose-deep) !important; }
+.og [style*="background: #FEF6F1"] { background: var(--card) !important; }
+.og-goodq, .og-fit, .og-owners { background: var(--blush) !important; }
+.og-doors { background: var(--paper) !important; }
+.og-goodq, .og-fit, .og-owners, .og-doors { padding-block: var(--gap-section) !important; }
+.og-owners { padding-bottom: clamp(40px, 5vw, 72px) !important; }
+.og-hand { font-family: var(--hand) !important; font-size: 1.6em !important; line-height: 1.15 !important; }
+.og-btn { font-family: var(--text); font-weight: 700; }
+.og-btn-rose { background: var(--rose) !important; box-shadow: 0 14px 26px -14px rgb(223 63 122 / 0.7) !important; }
+.og-btn-rose:hover { background: var(--rose-deep) !important; }
+.og-btn-line { background: var(--card) !important; border-color: #e3c9bc !important; color: var(--ink) !important; }
+.og-note { background: var(--card); border-color: #f0dad2; border-radius: 14px; }
+.og-dot { background: var(--sun); box-shadow: 0 0 0 3px rgb(245 185 58 / 0.28); }
+.og-not { background: var(--ink) !important; }
+
+/* 4. 이런 분께: 남의 수채 꽃 종이 대신 크림 카드와 데이지 */
+.og-bloom {
+  position: relative;
+  background: var(--card) !important; background-image: none !important;
+  border-radius: 24px !important; box-shadow: var(--soft-shadow) !important;
+}
+.og-bloom::before {
+  content: ""; position: absolute; left: 50%; top: 34px; width: 56px; height: 56px; translate: -50% 0;
+  background: url(assets/unify/daisy-pink.svg) center / contain no-repeat;
+}
+/* 칸마다 다른 색으로 확실하게 구분 (사장 지시 2026-12-13). 꽃은 흰 데이지로 통일 */
+.og-bloom::before { background-image: url(assets/unify/daisy-white.svg); }
+.og-fit .og-bloom:nth-child(1) { background: var(--p-butter) !important; }
+.og-fit .og-bloom:nth-child(2) { background: var(--p-mint) !important; }
+.og-fit .og-bloom:nth-child(3) { background: var(--p-lilac) !important; }
+.og-fit .og-bloom { padding-left: 11% !important; padding-right: 11% !important; }
+.og-fit .og-bloom h3 { word-break: keep-all; text-wrap: balance; }
+.og-fit .og-bloom p { color: var(--ink) !important; word-break: keep-all; }
+
+/* 10. 세 개의 문: 문을 열면 마지막 화면의 꽃밭이 보인다 */
+.og-door { background: #75a4df; box-shadow: 0 0 0 10px var(--card), 0 0 0 12px #ecd5ca, 0 30px 40px -28px rgb(110 62 48 / 0.6); }
+/* 문 안쪽 그림: 사장이 고른 3장 (2026-12-13, 이미지시안/문안쪽 문1_1·문2_B·문3_1 → assets/doors). 그림이 더 보이게 문짝을 조금 더 엶(68도 → 76도) */
+.og-door-card:hover .og-leaf.og-l, .og-door-card:focus-within .og-leaf.og-l { transform: rotateY(-76deg); }
+.og-door-card:hover .og-leaf.og-r, .og-door-card:focus-within .og-leaf.og-r { transform: rotateY(76deg); }
+@media (max-width: 820px) {
+  .og-leaf.og-l { transform: rotateY(-76deg); }
+  .og-leaf.og-r { transform: rotateY(76deg); }
+}
+.og-knob { background: var(--sun); }
+
+@media (max-width: 900px) {
+  /* 휴대폰의 120일은 세로 꽃대: 다섯 날 모두 꽃으로 */
+  .axis::before { background: var(--stem); }
+  .axis__item b { color: var(--ink); }
+  .axis__item::before, .axis__item.is-on::before,
+  .axis__item--up.is-on::before, .axis__item--end.is-on::before {
+    width: 24px; height: 24px; left: -11px; right: auto; top: 3px; bottom: auto; border: 0; border-radius: 0;
+    background: url(assets/unify/daisy-pink.svg) center / contain no-repeat;
+  }
+}
+@media (max-width: 820px) {
+  .board::after { inset: 10px; border-radius: 16px; }
+  .board__hello { font-size: 1.75rem; }
+  .h-large::before, .og-h2::before { width: 30px; height: 30px; margin-bottom: 14px; }
+}
+
+/* 2. 질문 둘러보기 팝업 (사장 지시 2026-12-13) */
+.qlist { border: 0; padding: 0; background: transparent; color: var(--ink); width: min(92vw, 560px); max-width: none; max-height: none; overflow: visible; }
+.qlist::backdrop { background: rgb(74 51 43 / 0.58); }
+.qlist__paper {
+  display: flex; flex-direction: column; max-height: min(86dvh, 700px);
+  padding: 36px 36px 28px; background: var(--card); border-radius: 28px; box-shadow: var(--soft-shadow);
+}
+.qlist__hello { font-family: var(--hand); font-size: 1.75rem; line-height: 1.1; color: var(--rose); }
+.qlist__title { margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 3vw, 1.875rem); line-height: 1.3; letter-spacing: -0.035em; word-break: keep-all; }
+.qlist__list { min-height: 0; margin-top: 20px; overflow-y: auto; overscroll-behavior: contain; border-top: 1px solid var(--line); }
+.qlist__list li { padding: 15px 2px; border-bottom: 1px solid var(--line); font-size: 1.0625rem; line-height: 1.55; word-break: keep-all; }
+.qlist__note { margin-top: 14px; font-size: 0.8125rem; color: var(--ink-soft); }
+.qlist__who { display: block; margin-top: 3px; font-size: 0.8125rem; line-height: 1.4; color: var(--ink-soft); }
+.qlist__actions { display: flex; align-items: center; gap: 24px; margin-top: 20px; }
+.qlist__actions .link { padding: 12px 4px; }
+@media (max-width: 820px) {
+  .qlist__paper { padding: 28px 22px 22px; border-radius: 22px; }
+  .qlist__hello { font-size: 1.5rem; }
+}
+
+/* 2026-12-13 문구 수정 뒤 다듬기 */
+.layer__text h3 span, .layer__text p span { display: inline-block; }   /* 문장 단위로 줄이 바뀌게 */
+.board__actions .link { padding: 10px 4px; }
+.og-fit .og-bloom { aspect-ratio: auto !important; justify-content: flex-start !important; padding-top: 124px !important; padding-bottom: 44px !important; }
+
+/* ---- 2차 수정 (사장 지시 2026-12-13) ---- */
+/* 4. 이런 분께: 칸을 가로 20% 좁게, 세로 20% 길게. 글은 짧게 끊어 줄바꿈 */
+@media (min-width: 821px) {
+  .og-fit .og-scroll-m { max-width: 80%; margin-inline: auto; }
+  .og-fit .og-not { max-width: min(980px, 80%) !important; }
+}
+/* 높이는 세 칸이 같게: 예전 335px 의 1.2배쯤 */
+.og-fit .og-bloom { aspect-ratio: auto !important; min-height: 410px; justify-content: center !important; padding: 112px 16px 36px !important; }
+.og-fit .og-bloom h3 { font-size: 22px !important; }
+.og-fit .og-bloom p { font-size: 15px !important; line-height: 1.75 !important; }
+
+/* 9. 뒤집는 카드: 글이 길어져서 카드 높이를 글에 맞춤 (앞뒤 면을 같은 칸에 겹쳐 놓음) */
+.flips li { display: grid; }
+.flip { display: grid; aspect-ratio: auto; min-height: clamp(330px, 25vw, 380px); }
+.flip__f, .flip__b { position: relative; inset: auto; grid-area: 1 / 1; gap: 20px; }
+.flip__b em + em { margin-top: 10px; }
+.flips .flips__wide { flex: 1.5 0 320px; max-width: 400px; }
+.flips__wide .flip__b em { font-size: 0.9375rem; line-height: 1.6; }
+@media (max-width: 900px) {
+  .flips .flips__wide { flex: none; width: 80vw; max-width: none; }
+}
+
+/* ---- 7. 매장 지도: 연도별 색 점 + 수도권 확대 (사장 지시 2026-12-13) ---- */
+/* 점 색은 같은 장밋빛 계열에서 진하기만 다르게: 오래된 해는 연하게, 올해는 진하게 (사장 지시) */
+.omap { position: relative; --y24: #f3b3bd; --y25: #dc6f8d; --y26: #a3234f; }
+.omap__maps { display: flex; gap: 28px; align-items: center; }
+.omap__korea { flex: 0 0 auto; width: min(50%, 280px); height: auto; overflow: visible; }
+.omap__land { fill: #fbe3de; stroke: #d5a197; stroke-width: 1.2; stroke-linejoin: round; }
+.omap__side { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.omap__dot { cursor: pointer; outline: none; transition: opacity 0.2s; }
+.omap__hit { fill: transparent; }
+.omap__pt { stroke: #fff; stroke-width: 1; transform-box: fill-box; transform-origin: center; transition: transform 0.2s var(--ease, ease); }
+.omap__dot[data-year="24"] .omap__pt { fill: var(--y24); }
+.omap__dot[data-year="25"] .omap__pt { fill: var(--y25); }
+.omap__dot[data-year="26"] .omap__pt { fill: var(--y26); }
+.omap__dot[data-year="24"] .omap__pt { stroke: #c9808f; stroke-width: 0.8; }
+.omap__dot.is-on .omap__pt, .omap__dot:focus-visible .omap__pt { transform: scale(1.6); stroke: #fff; stroke-width: 1.3; }
+.omap__dot:focus-visible .omap__hit { stroke: var(--ink); stroke-width: 1; }
+/* 연도에 마우스를 올리면 그해 매장만 또렷하게 */
+.omap[data-hl] .omap__dot { opacity: 0.16; }
+.omap[data-hl="24"] .omap__dot[data-year="24"],
+.omap[data-hl="25"] .omap__dot[data-year="25"],
+.omap[data-hl="26"] .omap__dot[data-year="26"] { opacity: 1; }
+.omap[data-hl="24"] .omap__dot[data-year="24"] .omap__pt,
+.omap[data-hl="25"] .omap__dot[data-year="25"] .omap__pt,
+.omap[data-hl="26"] .omap__dot[data-year="26"] .omap__pt { transform: scale(1.35); }
+.omap__legend { display: flex; flex-direction: column; gap: 4px; margin: 0 -10px; }
+.omap__key { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 6px 10px; border-radius: 12px; font-size: 14px; font-weight: 500; color: var(--ink); transition: background 0.2s; }
+.omap__key i { flex: none; width: 13px; height: 13px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(163 35 79 / 0.35); }
+.omap__key[data-year="24"] i { background: var(--y24); }
+.omap__key[data-year="25"] i { background: var(--y25); }
+.omap__key[data-year="26"] i { background: var(--y26); }
+.omap__key b { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.omap__key:hover, .omap__key:focus-visible, .omap__key[aria-pressed="true"] { background: var(--card); }
+.omap__key[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #e3c9bc; }
+.omap__note { font-size: 13px; line-height: 1.5; color: var(--ink-soft); word-break: keep-all; }
+.omap__tip { position: absolute; z-index: 2; translate: -50% -100%; display: grid; gap: 3px; padding: 8px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; line-height: 1.45; white-space: nowrap; pointer-events: none; box-shadow: 0 10px 20px -12px rgb(74 51 43 / 0.7); }
+.omap__tip[hidden] { display: none; }
+.omap__tip span { display: flex; align-items: center; gap: 7px; }
+.omap__tip span::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--y26); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.55); }
+.omap__tip span[data-year="24"]::before { background: var(--y24); }
+.omap__tip span[data-year="25"]::before { background: var(--y25); }
+.omap__tip::after { content: ""; position: absolute; left: 50%; top: 100%; translate: -50% -1px; border: 5px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+@media (max-width: 820px) {
+  .omap { padding: 22px 18px !important; }
+  .omap__maps { flex-direction: column; align-items: stretch; gap: 20px; }
+  .omap__korea { width: min(84%, 280px); align-self: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .omap__dot, .omap__pt, .omap__key { transition: none; }
+}
+
+/* 8. 점주 영상: 작은 카드 둘의 제목은 한 줄로 (사장 지시 2026-12-13). 좁은 화면에서는 두 줄로 고르게 */
+.story__body b { text-wrap: balance; }
+@media (min-width: 901px) {
+  .owners--videos .story:not(.story--lead):not(.story--offset) { grid-column: span 6; }
+  .owners--videos .story:not(.story--lead) .story__body b { font-size: clamp(1.125rem, 1.8vw, 1.625rem); }
+}
+
+/* 9. 매장 사진 칸: 한 줄에 9곳씩 들어가 띠가 길어졌으므로 흐르는 속도를 예전과 같게 맞춤 (2026-12-13) */
+.og-strip { animation-duration: 104s; }
+.og-strip.og-b { animation-duration: 130s; }
+/* 좁은 화면에서는 칸이 좁아 이름 / 오픈 시기 / 설명을 한 줄씩 */
+@media (max-width: 600px) {
+  .og-strip .og-cut-sep { display: none; }
+  .og-strip .og-cut-when { display: block; }
+}
+
+/* ---------- 10. 올리면 뜨는 말풍선: 틈새 질문의 답, 오픈 준비 중 예정지 (지도 말풍선과 같은 모양) ---------- */
+.has-utip { position: relative; cursor: help; }
+.has-utip:hover, .has-utip:focus, .has-utip:focus-within { z-index: 4; }
+.utip {
+  position: absolute; left: 0; right: 0; z-index: 4; margin: 0; padding: 12px 16px; border-radius: 14px;
+  background: var(--ink); color: #fff; font-family: var(--text); font-size: 14px; font-weight: 500; line-height: 1.6;
+  letter-spacing: -0.012em; word-break: keep-all; text-align: left; box-shadow: 0 18px 30px -18px rgb(74 51 43 / 0.75);
+  opacity: 0; visibility: hidden; pointer-events: none; rotate: calc(var(--tilt, 0deg) * -1);
+  transition: opacity 0.18s, translate 0.18s var(--ease), visibility 0s 0.18s;
+}
+.utip::after { content: ""; position: absolute; left: 28px; border: 6px solid transparent; }
+.utip--below { top: calc(100% + 10px); translate: 0 -4px; }
+.utip--below::after { bottom: 100%; border-top: 0; border-bottom-color: var(--ink); }
+.utip--above { bottom: calc(100% + 10px); translate: 0 4px; }
+.utip--above::after { top: 100%; border-bottom: 0; border-top-color: var(--ink); }
+.has-utip:hover > .utip, .has-utip:focus > .utip, .has-utip:focus-within > .utip { opacity: 1; visibility: visible; translate: 0 0; transition-delay: 0s; }
+/* 예정지 이름 줄: 칸 가운데 위에, 이름 길이만큼만 */
+.utip--names { left: 50%; right: auto; width: max-content; max-width: min(300px, 86vw); display: flex; flex-wrap: wrap; gap: 4px 14px; translate: -50% 4px; }
+.has-utip:hover > .utip--names, .has-utip:focus > .utip--names { translate: -50% 0; }
+.utip--names::after { left: 50%; margin-left: -6px; }
+.utip--names span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.utip--names span::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
+.og-prep__label { text-decoration: underline dotted; text-decoration-color: #c9a79a; text-underline-offset: 5px; }
+@media (prefers-reduced-motion: reduce) { .utip { transition: none; } }
+
+/* ---------- 11. 세 개의 문: 문 자체도 누를 수 있게, 가까운 매장 찾기 팝업 ---------- */
+[data-gate] .og-door { cursor: pointer; }
+.near { width: min(92vw, 480px); }
+.near__text { margin-top: 14px; font-size: 1rem; line-height: 1.7; color: var(--ink); word-break: keep-all; }
+.near__status { min-height: 1.5em; margin-top: 10px; font-size: 0.875rem; line-height: 1.5; color: var(--rose-deep); word-break: keep-all; }
+.near .qlist__actions { flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; }
+.near .btn[disabled] { opacity: 0.6; cursor: progress; }
+[data-gate-count][hidden] { display: none !important; }
+.near [hidden] { display: none !important; }
