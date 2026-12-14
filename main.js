@@ -10,7 +10,7 @@
      비어 있으면 카톡 단추는 상담 양식(#letter)으로, 안내서 단추는 문 구역으로 가고, 오늘 방문 숫자 줄은 보이지 않으며,
      상담 양식은 접수 준비 중이라고 알립니다. */
   const LINKS = {
-    kakao: "",   // 카카오톡 비즈니스 채널 채팅 주소. 예: "https://pf.kakao.com/_abcde/chat"
+    kakao: "https://pf.kakao.com/_hJxdjX",   // 카카오톡 비즈니스 채널 채팅 주소. 예: "https://pf.kakao.com/_abcde/chat"
     guide: "",   // 셜록홈즈 가맹 책자 파일. 예: "assets/guide/sherlock-franchise-guide.pdf"
     server: "https://script.google.com/macros/s/AKfycbz0ugLF547PwJpHVGLUFpycE0NcB8xk-lLsBv6w1EzpbwS8ZbzBZ4YfrXaI-p9PZLmg/exec",  // 상담 신청 저장·메일 알림·문별 오늘 방문 숫자를 맡는 서버 주소 (구글 시트 Apps Script 웹 앱, 연결/구글시트_스크립트.gs). 예: "https://script.google.com/macros/s/…/exec"
   };
