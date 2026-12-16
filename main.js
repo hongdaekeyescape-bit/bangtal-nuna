@@ -7,12 +7,12 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
   /* ---------- 바깥 연결 주소: 받으면 여기 세 줄만 채우면 됩니다 ----------
-     비어 있으면 카톡 단추는 상담 양식(#letter)으로, 안내서 단추는 문 구역으로 가고, 오늘 방문 숫자 줄은 보이지 않으며,
+     비어 있으면 카톡 단추는 상담 양식(#letter)으로, 안내서 단추는 문 구역으로 가고, 방문 숫자 줄은 보이지 않으며,
      상담 양식은 접수 준비 중이라고 알립니다. */
   const LINKS = {
     kakao: "https://pf.kakao.com/_hJxdjX",   // 카카오톡 비즈니스 채널 채팅 주소. 예: "https://pf.kakao.com/_abcde/chat"
     guide: "",   // 셜록홈즈 가맹 책자 파일. 예: "assets/guide/sherlock-franchise-guide.pdf"
-    server: "https://script.google.com/macros/s/AKfycbz0ugLF547PwJpHVGLUFpycE0NcB8xk-lLsBv6w1EzpbwS8ZbzBZ4YfrXaI-p9PZLmg/exec",  // 상담 신청 저장·메일 알림·문별 오늘 방문 숫자를 맡는 서버 주소 (구글 시트 Apps Script 웹 앱, 연결/구글시트_스크립트.gs). 예: "https://script.google.com/macros/s/…/exec"
+    server: "https://script.google.com/macros/s/AKfycbz0ugLF547PwJpHVGLUFpycE0NcB8xk-lLsBv6w1EzpbwS8ZbzBZ4YfrXaI-p9PZLmg/exec",  // 상담 신청 저장·메일 알림·문별 방문 숫자(누적)를 맡는 서버 주소 (구글 시트 Apps Script 웹 앱, 연결/구글시트_스크립트.gs). 예: "https://script.google.com/macros/s/…/exec"
   };
   const NEAR_QUERY = "셜록홈즈 방탈출"; // 네이버 지도에서 찾을 말
 
@@ -324,28 +324,24 @@
     });
   });
 
-  // 오늘 방문 숫자: 한국 시간 자정에 0 부터. 한 사람이 여러 번 눌러도 하루 한 번만 +1.
-  // 여러 사람의 숫자를 모으려면 서버가 필요해서, LINKS.server 가 비어 있으면 줄을 보이지 않는다.
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Seoul" }).format(new Date()); // 2026-12-13
+  // 문별 방문 숫자: 지금까지 그 문을 누른 사람 수(누적, 사장 12-16). 한 사람(브라우저)은 문마다 한 번만 +1.
+  // 숫자는 서버(구글 시트)가 모은다. 서버가 누적 숫자(total)를 주지 않거나 0 이면 줄을 보이지 않는다.
   const gates = $$("[data-gate]");
-  const seen = (key) => { try { return localStorage.getItem("gate:" + today + ":" + key) === "1"; } catch { return false; } };
-  const mark = (key) => {
-    try {
-      Object.keys(localStorage).filter((k) => k.startsWith("gate:") && !k.startsWith("gate:" + today)).forEach((k) => localStorage.removeItem(k));
-      localStorage.setItem("gate:" + today + ":" + key, "1");
-    } catch { /* 저장이 막힌 브라우저: 서버 쪽에서 한 번만 세도록 둔다 */ }
+  const seen = (key) => {
+    try { return Object.keys(localStorage).some((k) => k.startsWith("gate:") && k.endsWith(":" + key)); } catch { return false; }
   };
+  const mark = (key) => { try { localStorage.setItem("gate:all:" + key, "1"); } catch { /* 저장이 막힌 브라우저: 그대로 둔다 */ } };
   const showCount = (gate, n) => {
     const line = $("[data-gate-count]", gate);
     if (!line || !Number.isFinite(n)) return;
-    $("b", line).textContent = String(n);
+    $("b", line).textContent = n.toLocaleString("ko-KR");
     line.dataset.n = String(n);
-    line.hidden = false;
+    line.hidden = n < 1;
   };
   if (LINKS.server) {
     fetch(LINKS.server)
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((counts) => gates.forEach((g) => showCount(g, Number(counts[g.dataset.gate] ?? 0))))
+      .then((counts) => { if (counts.total) gates.forEach((g) => showCount(g, Number(counts.total[g.dataset.gate] ?? 0))); })
       .catch(() => { /* 서버가 답하지 않으면 줄을 숨긴 채 둔다 */ });
   }
   gates.forEach((gate) => {
@@ -358,7 +354,7 @@
       if (!LINKS.server || seen(key)) return;
       mark(key);
       const line = $("[data-gate-count]", gate);
-      if (line && !line.hidden) showCount(gate, Number(line.dataset.n || 0) + 1);
+      if (line && line.dataset.n !== undefined) showCount(gate, Number(line.dataset.n) + 1);
       fetch(LINKS.server, { method: "POST", body: JSON.stringify({ type: "count", door: key }), keepalive: true }).catch(() => {});
     });
   });
